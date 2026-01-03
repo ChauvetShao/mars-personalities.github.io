@@ -1,0 +1,450 @@
+:root {
+    --mars-red: #FF0033;
+    --mars-dark: #0a0a0a;
+    --mars-gray: #333;
+    --text-main: #eee;
+    --text-dim: #888;
+    --font-mono: 'Courier New', Courier, monospace;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    background-color: var(--mars-dark);
+    color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    overflow-x: hidden;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* 背景动效：星云/红海 */
+.bg-effect {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: 
+        radial-gradient(circle at 50% 30%, rgba(255, 0, 51, 0.15) 0%, transparent 50%),
+        linear-gradient(0deg, rgba(0,0,0,1) 0%, rgba(20,0,5,1) 100%);
+    z-index: -1;
+    pointer-events: none;
+}
+.scanline {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(to bottom, transparent 50%, rgba(0, 0, 0, 0.5) 51%);
+    background-size: 100% 4px;
+    z-index: -1;
+    opacity: 0.3;
+}
+
+/* 页面容器 */
+.page {
+    display: none;
+    flex-direction: column;
+    height: 100%;
+    padding: 20px;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+}
+.page.active {
+    display: flex;
+    opacity: 1;
+}
+
+/* ---------------- Page: Cover ---------------- */
+#page-cover {
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+.main-title {
+    font-size: 2.5rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+    text-shadow: 0 0 10px var(--mars-red);
+}
+.sub-title {
+    font-size: 1rem;
+    color: var(--text-dim);
+    margin-bottom: 40px;
+    font-family: var(--font-mono);
+}
+.slogan {
+    font-size: 1.2rem;
+    color: var(--mars-red);
+    margin-bottom: 60px;
+    font-weight: bold;
+    letter-spacing: 4px;
+}
+
+.cover-logo {
+    width: 120px;
+    height: auto;
+    margin-bottom: 20px;
+    animation: float 3s ease-in-out infinite;
+}
+@keyframes float {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+    100% { transform: translateY(0px); }
+}
+
+.music-toggle {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 1000;
+    width: 40px;
+    height: 40px;
+    background: rgba(0, 0, 0, 0.5);
+    border: 1px solid var(--mars-red);
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    animation: pulse 2s infinite;
+}
+.music-toggle.muted {
+    opacity: 0.5;
+    animation: none;
+    border-color: var(--text-dim);
+}
+@keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(255, 0, 51, 0.4); }
+    70% { box-shadow: 0 0 0 10px rgba(255, 0, 51, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(255, 0, 51, 0); }
+}
+
+/* ---------------- Page: Intro ---------------- */
+#page-intro {
+    justify-content: center;
+}
+.intro-box {
+    border: 1px solid var(--mars-red);
+    padding: 30px;
+    background: rgba(255, 0, 51, 0.05);
+    margin-bottom: 40px;
+    line-height: 1.8;
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+}
+
+/* ---------------- Page: Question ---------------- */
+#page-question {
+    justify-content: space-between;
+    padding-bottom: 40px;
+}
+.progress-bar {
+    width: 100%;
+    height: 4px;
+    background: var(--mars-gray);
+    margin-top: 20px;
+    margin-bottom: 40px;
+    position: relative;
+}
+.progress-fill {
+    height: 100%;
+    background: var(--mars-red);
+    width: 0%;
+    transition: width 0.3s ease;
+    box-shadow: 0 0 8px var(--mars-red);
+}
+.question-text-container {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+.question-meta {
+    color: var(--mars-red);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    margin-bottom: 15px;
+}
+.question-text {
+    font-size: 1.4rem;
+    font-weight: bold;
+    line-height: 1.5;
+}
+.options-container {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+.option-btn {
+    background: transparent;
+    border: 1px solid var(--mars-gray);
+    color: var(--text-main);
+    padding: 15px 20px;
+    text-align: left;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+}
+.option-btn::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 4px;
+    background: var(--mars-red);
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+.option-btn:active, .option-btn:hover {
+    border-color: var(--mars-red);
+    background: rgba(255, 0, 51, 0.1);
+}
+.option-btn:active::before {
+    opacity: 1;
+}
+
+/* ---------------- Page: Loading ---------------- */
+#page-loading {
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+.loading-text {
+    font-family: var(--font-mono);
+    color: var(--mars-red);
+    font-size: 1.2rem;
+    margin-top: 20px;
+}
+.spinner {
+    width: 50px;
+    height: 50px;
+    border: 3px solid rgba(255,0,51,0.3);
+    border-radius: 50%;
+    border-top-color: var(--mars-red);
+    animation: spin 1s ease-in-out infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------------- Page: Result (Poster Style) ---------------- */
+#page-result {
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+}
+
+.result-container {
+    background: rgba(15, 15, 15, 0.9);
+    border: 2px solid var(--mars-red);
+    box-shadow: 0 0 50px rgba(255, 0, 51, 0.15), inset 0 0 80px rgba(0, 0, 0, 0.8);
+    border-radius: 4px; /* Sharper corners for sci-fi look */
+    padding: 50px 30px;
+    margin: 20px auto;
+    max-width: 600px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    position: relative;
+    backdrop-filter: blur(15px);
+    background-image: 
+        linear-gradient(rgba(255, 0, 51, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 0, 51, 0.03) 1px, transparent 1px);
+    background-size: 20px 20px;
+}
+
+/* Decorative Tech Corners */
+.result-container::before, .result-container::after {
+    content: '';
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--mars-red);
+    transition: all 0.3s;
+}
+.result-container::before {
+    top: -2px; left: -2px;
+    border-right: none;
+    border-bottom: none;
+}
+.result-container::after {
+    bottom: -2px; right: -2px;
+    border-left: none;
+    border-top: none;
+}
+
+.result-type {
+    font-family: var(--font-mono);
+    font-size: 3.5rem;
+    letter-spacing: 2px;
+    margin-top: 10px;
+    color: #fff;
+    text-shadow: 2px 2px 0px var(--mars-red);
+    font-weight: 900;
+    line-height: 1;
+    z-index: 1;
+}
+
+.result-symbols {
+    font-size: 1.2rem;
+    color: var(--mars-red);
+    margin: 5px 0 20px 0;
+    letter-spacing: 12px;
+    opacity: 0.8;
+    z-index: 1;
+}
+
+.result-img {
+    width: 280px;
+    max-width: 90%;
+    height: auto;
+    margin: 10px 0 30px 0;
+    border: 2px solid rgba(255, 255, 255, 0.8);
+    padding: 5px;
+    background: rgba(255,0,51,0.1);
+    box-shadow: 0 0 30px rgba(255, 0, 51, 0.3);
+    transition: transform 0.3s ease;
+    z-index: 1;
+}
+.result-img:hover {
+    transform: scale(1.02) rotate(1deg);
+}
+
+.result-name {
+    font-size: 2.4rem;
+    font-weight: 900;
+    margin-bottom: 15px;
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    z-index: 1;
+}
+
+.result-quote {
+    font-size: 1.1rem;
+    font-style: italic;
+    color: #aaa;
+    margin-bottom: 40px;
+    padding: 0 20px;
+    font-family: serif;
+    position: relative;
+    display: inline-block;
+    z-index: 1;
+}
+.result-quote::before {
+    content: '“';
+    font-size: 3rem;
+    color: var(--mars-red);
+    opacity: 0.3;
+    position: absolute;
+    top: -20px; left: -10px;
+}
+
+.result-card {
+    background: linear-gradient(90deg, rgba(255, 0, 51, 0.05) 0%, transparent 100%);
+    border-left: 4px solid var(--mars-red);
+    padding: 20px;
+    width: 100%;
+    margin-bottom: 20px;
+    text-align: left;
+    position: relative;
+    z-index: 1;
+}
+
+.card-title {
+    color: var(--mars-red);
+    font-size: 0.9rem;
+    margin-bottom: 5px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+}
+.card-title::after {
+    content: '';
+    flex-grow: 1;
+    height: 1px;
+    background: rgba(255, 0, 51, 0.3);
+    margin-left: 10px;
+}
+
+.card-content {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: #eee;
+}
+
+/* 底部装饰条 */
+.poster-footer {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding-top: 20px;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    z-index: 1;
+}
+.poster-code {
+    letter-spacing: 1px;
+}
+
+/* 通用按钮 */
+.cta-btn {
+    background: var(--mars-red);
+    color: #fff;
+    border: none;
+    padding: 16px 45px;
+    font-size: 1.2rem;
+    font-weight: 800;
+    cursor: pointer;
+    clip-path: polygon(15px 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%, 0 15px);
+    transition: all 0.2s;
+    text-transform: uppercase;
+    margin-top: 20px;
+    letter-spacing: 1px;
+    z-index: 1;
+}
+.cta-btn:hover {
+    background: #ff1f4b;
+    box-shadow: 0 0 20px rgba(255, 0, 51, 0.6);
+    transform: translateY(-2px);
+}
+.cta-btn:active {
+    transform: scale(0.98);
+}
+.cta-btn.secondary {
+    background: transparent;
+    border: 2px solid rgba(255, 0, 51, 0.5);
+    color: var(--mars-red);
+    margin-top: 15px;
+    font-size: 0.9rem;
+    padding: 12px 30px;
+}
+.cta-btn.secondary:hover {
+    background: rgba(255, 0, 51, 0.1);
+    border-color: var(--mars-red);
+}
+
+/* 动画 Keyframes for JS injection */
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
